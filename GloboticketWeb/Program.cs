@@ -1,16 +1,29 @@
 using GloboticketWeb.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddRazorPages();
-builder.Services.AddDbContext<GloboticketDbContext>();
-//builder.Services.AddDbContext<GloboticketDbContext>(options =>
-//    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Database - Legacy DbContext (used by both old and new code during migration)
+builder.Services.AddDbContext<GloboticketDbContext>(options =>
+    options.UseSqlite("Data Source=globoticket.db"));
+
 builder.Services.AddSession();
 
-// Register all services
+// MediatR for CQRS (new architecture ready for future use)
+builder.Services.AddMediatR(cfg => 
+{
+    cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+});
+
+// Note: New DDD repositories are available but not yet used
+// They will be activated once the database migration is complete
+// For now, CQRS handlers use legacy services for backward compatibility
+
+// Legacy services (currently used by both old Razor Pages and new CQRS commands)
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IBasketService, BasketService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
