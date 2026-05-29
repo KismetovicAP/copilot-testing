@@ -12,14 +12,22 @@ public class EventService : IEventService
         _context = context;
     }
 
-    public bool AreSeatsAvailable(int eventId, int numberOfSeats)
+    public async Task<bool> AreSeatsAvailableAsync(int eventId, int numberOfSeats)
     {
-        throw new NotImplementedException();
+        var eventEntity = await _context.Events.FindAsync(eventId);
+        if (eventEntity is null)
+        {
+            return false;
+        }
+
+        // TODO: Implement actual seat availability logic
+        // This is a placeholder - you'll need to add seat tracking to your domain model
+        return true;
     }
 
-    public Event GetEvent(int eventId)
+    public async Task<Event?> GetEventAsync(int eventId)
     {
-        return _context.Events.Find(eventId) ?? throw new KeyNotFoundException();
+        return await _context.Events.FindAsync(eventId);
     }
 
     public async Task<List<Event>> GetTopEventsAsync(int count = 10)
@@ -28,5 +36,19 @@ public class EventService : IEventService
             .OrderBy(e => e.Date)
             .Take(count)
             .ToListAsync();
+    }
+
+    // Legacy sync methods - kept for backward compatibility
+    [Obsolete("Use AreSeatsAvailableAsync instead")]
+    public bool AreSeatsAvailable(int eventId, int numberOfSeats)
+    {
+        return AreSeatsAvailableAsync(eventId, numberOfSeats).GetAwaiter().GetResult();
+    }
+
+    [Obsolete("Use GetEventAsync instead")]
+    public Event GetEvent(int eventId)
+    {
+        return GetEventAsync(eventId).GetAwaiter().GetResult() 
+            ?? throw new KeyNotFoundException($"Event {eventId} not found");
     }
 }

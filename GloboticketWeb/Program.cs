@@ -9,8 +9,14 @@ builder.Services.AddDbContext<GloboticketDbContext>();
 //builder.Services.AddDbContext<GloboticketDbContext>(options =>
 //    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddSession();
+
+// Register all services
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IBasketService, BasketService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IPaymentProcessor, PaymentProcessor>();
+builder.Services.AddScoped<IDiscountService, DiscountService>();
 
 var app = builder.Build();
 
